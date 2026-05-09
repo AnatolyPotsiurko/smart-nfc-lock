@@ -1,0 +1,248 @@
+{% extends "myApp/base.html" %}
+
+{% block title %}Панель керування | Smart NFC Lock{% endblock %}
+
+{% block content %}
+  <header class="topbar">
+    <div>
+      <div class="hero-badge">Адмін-панель</div>
+      <h1>Smart NFC Lock</h1>
+      <p class="muted">
+        Плануй зустрічі, прив'язуй NFC-картки до людей та контролюй доступ до кабінетів.
+      </p>
+    </div>
+    <div class="topbar-actions">
+      <div class="user-chip">
+        <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+        <small>{{ request.user.email }}</small>
+      </div>
+      <a href="{% url 'logout' %}" class="button">Вийти</a>
+    </div>
+  </header>
+
+  {% if messages %}
+    <section class="stack">
+      {% for message in messages %}
+        <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </section>
+  {% endif %}
+
+  <section class="stats-grid">
+    <article class="stat-card">
+      <span>Користувачі</span>
+      <strong>{{ stats.users_count }}</strong>
+    </article>
+    <article class="stat-card">
+      <span>NFC-картки</span>
+      <strong>{{ stats.cards_count }}</strong>
+    </article>
+    <article class="stat-card">
+      <span>Кабінети</span>
+      <strong>{{ stats.locks_count }}</strong>
+    </article>
+    <article class="stat-card">
+      <span>Усі зустрічі</span>
+      <strong>{{ stats.meetings_count }}</strong>
+    </article>
+  </section>
+
+  <main class="dashboard-grid">
+    <section class="panel panel-wide stack">
+      <div class="panel-head">
+        <div>
+          <h2>Календар зустрічей</h2>
+          <p class="muted">Обери день і переглянь, хто має доступ до кабінету у вибраний час.</p>
+        </div>
+        <div class="calendar-nav">
+          <a class="button" href="?date={{ month_grid.prev_month|date:'Y-m-d' }}">← Попередній</a>
+          <strong>{{ month_grid.label }}</strong>
+          <a class="button" href="?date={{ month_grid.next_month|date:'Y-m-d' }}">Наступний →</a>
+        </div>
+      </div>
+
+      <div class="calendar-grid">
+        <div class="calendar-weekday">Пн</div>
+        <div class="calendar-weekday">Вт</div>
+        <div class="calendar-weekday">Ср</div>
+        <div class="calendar-weekday">Чт</div>
+        <div class="calendar-weekday">Пт</div>
+        <div class="calendar-weekday">Сб</div>
+        <div class="calendar-weekday">Нд</div>
+
+        {% for week in month_grid.weeks %}
+          {% for day in week %}
+            <a
+              href="?date={{ day.date|date:'Y-m-d' }}"
+              class="calendar-day{% if not day.in_month %} is-muted{% endif %}{% if day.is_today %} is-today{% endif %}{% if day.is_selected %} is-selected{% endif %}"
+            >
+              <span>{{ day.day }}</span>
+              <small>{{ day.meetings_count }} зустр.</small>
+            </a>
+          {% endfor %}
+        {% endfor %}
+      </div>
+
+      <div class="split">
+        <article class="subpanel">
+          <h3>Зустрічі на {{ selected_date|date:"d.m.Y" }}</h3>
+          <div class="stack compact">
+            {% for meeting in day_meetings %}
+              <div class="meeting-card">
+                <div class="meeting-time">
+                  {{ meeting.starts_at|date:"H:i" }} - {{ meeting.ends_at|date:"H:i" }}
+                </div>
+                <div>
+                  <strong>{{ meeting.title }}</strong>
+                  <p>{{ meeting.attendee.get_full_name|default:meeting.attendee.email }} · {{ meeting.lock.name }}</p>
+                  <small>{{ meeting.attendee.email }} · картка {{ meeting.card.uid }}</small>
+                </div>
+              </div>
+            {% empty %}
+              <p class="muted">На цей день зустрічей ще немає.</p>
+            {% endfor %}
+          </div>
+        </article>
+
+        <article class="subpanel">
+          <h3>Найближчі доступи</h3>
+          <div class="stack compact">
+            {% for meeting in upcoming_meetings %}
+              <div class="access-item">
+                <strong>{{ meeting.attendee.email }}</strong>
+                <span>{{ meeting.lock.name }}</span>
+                <small>{{ meeting.starts_at|date:"d.m H:i" }} - {{ meeting.ends_at|date:"H:i" }}</small>
+              </div>
+            {% empty %}
+              <p class="muted">Активних або майбутніх доступів немає.</p>
+            {% endfor %}
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <aside class="panel stack">
+      <h2>Швидке додавання</h2>
+
+      <form method="post" class="stack form-card">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_visitor" />
+        <h3>Новий користувач</h3>
+        {% for field in visitor_form %}
+          <label class="field">
+            <span>{{ field.label }}</span>
+            {{ field }}
+            {% if field.errors %}
+              <small class="error-text">{{ field.errors|join:", " }}</small>
+            {% endif %}
+          </label>
+        {% endfor %}
+        <button type="submit" class="button button-primary">Додати користувача</button>
+      </form>
+
+      <form method="post" class="stack form-card">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_card" />
+        <h3>NFC-картка</h3>
+        {% for field in card_form %}
+          <label class="field">
+            <span>{{ field.label }}</span>
+            {{ field }}
+            {% if field.errors %}
+              <small class="error-text">{{ field.errors|join:", " }}</small>
+            {% endif %}
+          </label>
+        {% endfor %}
+        <button type="submit" class="button button-primary">Зберегти картку</button>
+      </form>
+
+      <form method="post" class="stack form-card">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_lock" />
+        <h3>Кабінет / замок</h3>
+        {% for field in lock_form %}
+          <label class="field">
+            <span>{{ field.label }}</span>
+            {{ field }}
+            {% if field.errors %}
+              <small class="error-text">{{ field.errors|join:", " }}</small>
+            {% endif %}
+          </label>
+        {% endfor %}
+        <button type="submit" class="button button-primary">Додати кабінет</button>
+      </form>
+    </aside>
+  </main>
+
+  <section class="bottom-grid">
+    <article class="panel stack">
+      <h2>Призначення зустрічі</h2>
+      <form method="post" class="stack">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_meeting" />
+        {% for field in meeting_form %}
+          <label class="field">
+            <span>{{ field.label }}</span>
+            {{ field }}
+            {% if field.errors %}
+              <small class="error-text">{{ field.errors|join:", " }}</small>
+            {% endif %}
+          </label>
+        {% endfor %}
+        <button type="submit" class="button button-primary">Запланувати зустріч</button>
+      </form>
+    </article>
+
+    <article class="panel stack">
+      <h2>Симуляція сканування картки</h2>
+      <p class="muted">
+        Тут можна показати логіку проєкту: якщо картка прив'язана до людини й на цей час є зустріч у кабінеті, доступ буде дозволено.
+      </p>
+      <form method="post" class="stack">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="check_access" />
+        {% for field in access_form %}
+          <label class="field">
+            <span>{{ field.label }}</span>
+            {{ field }}
+            {% if field.errors %}
+              <small class="error-text">{{ field.errors|join:", " }}</small>
+            {% endif %}
+          </label>
+        {% endfor %}
+        <button type="submit" class="button button-primary">Перевірити доступ</button>
+      </form>
+
+      {% if access_result %}
+        <div class="result-card {% if access_result.allowed %}result-allowed{% else %}result-denied{% endif %}">
+          <strong>{% if access_result.allowed %}Доступ дозволено{% else %}Доступ заборонено{% endif %}</strong>
+          <p>Причина: {{ access_result.reason }}</p>
+          <small>
+            Час: {{ access_result.requested_at|date:"d.m.Y H:i" }}
+            {% if access_result.card %} · Картка: {{ access_result.card.uid }}{% endif %}
+            {% if access_result.lock %} · Замок: {{ access_result.lock.device_id }}{% endif %}
+          </small>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="panel stack">
+      <h2>Користувачі та картки</h2>
+      <div class="stack compact">
+        {% for card in users_with_cards %}
+          <div class="user-row">
+            <div>
+              <strong>{{ card.owner.get_full_name|default:card.owner.username }}</strong>
+              <p>{{ card.owner.email }}</p>
+            </div>
+            <small>{{ card.uid }}</small>
+          </div>
+        {% empty %}
+          <p class="muted">Ще немає користувачів із прив'язаними картками.</p>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+{% endblock %}

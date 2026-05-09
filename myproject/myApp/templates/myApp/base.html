@@ -1,0 +1,15 @@
+{% load static %}
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Smart NFC Lock{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'myApp/dashboard.css' %}" />
+  </head>
+  <body>
+    <div class="shell">
+      {% block content %}{% endblock %}
+    </div>
+  </body>
+</html>
