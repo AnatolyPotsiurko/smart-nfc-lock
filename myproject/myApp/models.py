@@ -122,3 +122,61 @@ class AccessLog(models.Model):
 
     def __str__(self):
         return f"{self.uid} - {self.result}"
+
+
+class Meeting(models.Model):
+    STATUS_SCHEDULED = "scheduled"
+    STATUS_COMPLETED = "completed"
+    STATUS_CANCELLED = "cancelled"
+    STATUS_CHOICES = [
+        (STATUS_SCHEDULED, "Заплановано"),
+        (STATUS_COMPLETED, "Завершено"),
+        (STATUS_CANCELLED, "Скасовано"),
+    ]
+
+    title = models.CharField(max_length=200)
+    attendee = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="meetings",
+    )
+    card = models.ForeignKey(
+        NFCCard,
+        on_delete=models.PROTECT,
+        related_name="meetings",
+    )
+    lock = models.ForeignKey(
+        Lock,
+        on_delete=models.PROTECT,
+        related_name="meetings",
+    )
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    notes = models.TextField(blank=True)
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default=STATUS_SCHEDULED,
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name="created_meetings",
+        null=True,
+        blank=True,
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["starts_at", "lock__name", "attendee__email"]
+
+    def __str__(self):
+        return f"{self.title} - {self.attendee.email}"
+
+    @property
+    def is_active_now(self):
+        now = timezone.localtime()
+        return (
+            self.status == self.STATUS_SCHEDULED
+            and self.starts_at <= now <= self.ends_at
+        )

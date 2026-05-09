@@ -1,0 +1,40 @@
+{% extends "myApp/base.html" %}
+
+{% block title %}Реєстрація | Smart NFC Lock{% endblock %}
+
+{% block content %}
+  <section class="auth-card">
+    <div class="hero-badge">Smart NFC Lock</div>
+    <h1>Створити акаунт</h1>
+    <p class="muted">
+      Зареєструйся прямо на сайті, щоб одразу перевірити календар, зустрічі, картки та доступи.
+    </p>
+
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      {% for field in form %}
+        <label class="field">
+          <span>{{ field.label }}</span>
+          {{ field }}
+          {% if field.help_text %}
+            <small class="muted">{{ field.help_text|safe }}</small>
+          {% endif %}
+          {% if field.errors %}
+            <small class="error-text">{{ field.errors|join:", " }}</small>
+          {% endif %}
+        </label>
+      {% endfor %}
+
+      <button type="submit" class="button button-primary">Зареєструватися</button>
+    </form>
+
+    <p class="muted auth-switch">
+      Уже є акаунт?
+      <a href="{% url 'login' %}">Увійти</a>
+    </p>
+  </section>
+{% endblock %}

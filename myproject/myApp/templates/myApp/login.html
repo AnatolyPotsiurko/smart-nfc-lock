@@ -1,0 +1,37 @@
+{% extends "myApp/base.html" %}
+
+{% block title %}Вхід | Smart NFC Lock{% endblock %}
+
+{% block content %}
+  <section class="auth-card">
+    <div class="hero-badge">Smart NFC Lock</div>
+    <h1>Вхід в адмін-панель</h1>
+    <p class="muted">
+      Увійди під акаунтом адміністратора, щоб керувати користувачами, картками, кабінетами та зустрічами.
+    </p>
+
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="alert alert-error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      {% for field in form %}
+        <label class="field">
+          <span>{{ field.label }}</span>
+          {{ field }}
+          {% if field.errors %}
+            <small class="error-text">{{ field.errors|join:", " }}</small>
+          {% endif %}
+        </label>
+      {% endfor %}
+
+      <button type="submit" class="button button-primary">Увійти</button>
+    </form>
+
+    <p class="muted auth-switch">
+      Ще немає акаунта?
+      <a href="{% url 'signup' %}">Зареєструватися</a>
+    </p>
+  </section>
+{% endblock %}

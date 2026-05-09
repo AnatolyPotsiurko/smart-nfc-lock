@@ -1,0 +1,393 @@
+:root {
+  --bg: #f4efe5;
+  --panel: rgba(255, 252, 247, 0.86);
+  --panel-strong: #fff8ee;
+  --line: rgba(83, 57, 20, 0.12);
+  --text: #2f2417;
+  --muted: #7b6b58;
+  --accent: #bc5f2c;
+  --accent-dark: #93441b;
+  --success: #24694f;
+  --danger: #8d2b2b;
+  --shadow: 0 18px 50px rgba(89, 55, 19, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(242, 182, 115, 0.42), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(164, 193, 161, 0.35), transparent 25%),
+    linear-gradient(135deg, #f8f3e9 0%, #eee3d2 52%, #efe6db 100%);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fffdf8;
+  color: var(--text);
+}
+
+textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.shell {
+  width: min(1380px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 24px 0 40px;
+}
+
+.topbar,
+.panel,
+.auth-card,
+.stat-card {
+  backdrop-filter: blur(14px);
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: var(--shadow);
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 24px 28px;
+  border-radius: 28px;
+  margin-bottom: 20px;
+}
+
+.topbar h1,
+.panel h2,
+.panel h3,
+.auth-card h1 {
+  margin: 0;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(188, 95, 44, 0.12);
+  color: var(--accent-dark);
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user-chip {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 0.8rem 1rem;
+}
+
+.user-chip span,
+.user-chip small {
+  display: block;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0.85rem 1.15rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+}
+
+.button-primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--accent) 0%, #d77b46 100%);
+  color: #fff;
+  font-weight: 700;
+}
+
+.stats-grid,
+.dashboard-grid,
+.bottom-grid,
+.split {
+  display: grid;
+  gap: 18px;
+}
+
+.stats-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  padding: 18px 20px;
+  border-radius: 24px;
+}
+
+.stat-card span,
+.stat-card strong {
+  display: block;
+}
+
+.stat-card strong {
+  margin-top: 8px;
+  font-size: 2rem;
+}
+
+.dashboard-grid {
+  grid-template-columns: minmax(0, 1.8fr) minmax(320px, 0.9fr);
+  margin-bottom: 18px;
+}
+
+.bottom-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.panel {
+  padding: 22px;
+  border-radius: 28px;
+}
+
+.panel-wide {
+  min-width: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.compact {
+  gap: 10px;
+}
+
+.form-card,
+.subpanel {
+  background: var(--panel-strong);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.field span {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.panel-head,
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.calendar-weekday {
+  padding: 0.5rem 0.2rem;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.calendar-day {
+  min-height: 92px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.calendar-day span {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.calendar-day small {
+  color: var(--muted);
+}
+
+.calendar-day.is-muted {
+  opacity: 0.45;
+}
+
+.calendar-day.is-today {
+  border-color: rgba(36, 105, 79, 0.35);
+}
+
+.calendar-day.is-selected {
+  background: linear-gradient(160deg, rgba(188, 95, 44, 0.18), rgba(255, 255, 255, 0.96));
+  border-color: rgba(188, 95, 44, 0.35);
+}
+
+.split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.meeting-card,
+.access-item,
+.user-row,
+.result-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.76);
+  padding: 14px;
+}
+
+.meeting-card,
+.user-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.meeting-card p,
+.meeting-card small,
+.user-row p,
+.access-item span,
+.access-item small,
+.result-card p,
+.result-card small {
+  margin: 0;
+}
+
+.meeting-time {
+  min-width: 96px;
+  font-weight: 700;
+  color: var(--accent-dark);
+}
+
+.alert {
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+}
+
+.alert-success {
+  background: rgba(36, 105, 79, 0.1);
+  border-color: rgba(36, 105, 79, 0.2);
+}
+
+.alert-error {
+  background: rgba(141, 43, 43, 0.1);
+  border-color: rgba(141, 43, 43, 0.2);
+}
+
+.error-text {
+  color: var(--danger);
+}
+
+.result-allowed {
+  background: rgba(36, 105, 79, 0.12);
+}
+
+.result-denied {
+  background: rgba(141, 43, 43, 0.12);
+}
+
+.auth-card {
+  width: min(520px, 100%);
+  margin: 8vh auto 0;
+  padding: 28px;
+  border-radius: 30px;
+}
+
+.auth-switch {
+  margin: 0;
+}
+
+.auth-switch a {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+@media (max-width: 1180px) {
+  .dashboard-grid,
+  .bottom-grid,
+  .stats-grid,
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-head,
+  .calendar-nav,
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 760px) {
+  .shell {
+    width: min(100% - 20px, 100%);
+    padding-top: 12px;
+  }
+
+  .panel,
+  .topbar,
+  .auth-card,
+  .stat-card {
+    border-radius: 22px;
+  }
+
+  .calendar-grid {
+    gap: 6px;
+  }
+
+  .calendar-day {
+    min-height: 78px;
+    padding: 10px;
+  }
+}
