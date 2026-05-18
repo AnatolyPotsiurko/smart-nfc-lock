@@ -73,8 +73,8 @@ class AccessLog(models.Model):
     RESULT_ALLOWED = "allowed"
     RESULT_DENIED = "denied"
     RESULT_CHOICES = [
-        (RESULT_ALLOWED, "Allowed"),
-        (RESULT_DENIED, "Denied"),
+        (RESULT_ALLOWED, "Дозволено"),
+        (RESULT_DENIED, "Заборонено"),
     ]
 
     REASON_ACCESS_GRANTED = "access_granted"
@@ -86,14 +86,14 @@ class AccessLog(models.Model):
     REASON_PERMISSION_EXPIRED = "permission_expired"
     REASON_SYSTEM_ERROR = "system_error"
     REASON_CHOICES = [
-        (REASON_ACCESS_GRANTED, "Access granted"),
-        (REASON_CARD_NOT_FOUND, "Card not found"),
-        (REASON_CARD_INACTIVE, "Card inactive"),
-        (REASON_LOCK_NOT_FOUND, "Lock not found"),
-        (REASON_LOCK_INACTIVE, "Lock inactive"),
-        (REASON_PERMISSION_NOT_FOUND, "Permission not found"),
-        (REASON_PERMISSION_EXPIRED, "Permission expired"),
-        (REASON_SYSTEM_ERROR, "System error"),
+        (REASON_ACCESS_GRANTED, "Доступ дозволено"),
+        (REASON_CARD_NOT_FOUND, "Картку не знайдено"),
+        (REASON_CARD_INACTIVE, "Картка неактивна"),
+        (REASON_LOCK_NOT_FOUND, "Замок не знайдено"),
+        (REASON_LOCK_INACTIVE, "Замок неактивний"),
+        (REASON_PERMISSION_NOT_FOUND, "Дозвіл не знайдено"),
+        (REASON_PERMISSION_EXPIRED, "Час доступу минув"),
+        (REASON_SYSTEM_ERROR, "Системна помилка"),
     ]
 
     uid = models.CharField(max_length=32)

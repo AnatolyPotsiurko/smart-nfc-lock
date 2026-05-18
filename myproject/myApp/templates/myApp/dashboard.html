@@ -16,7 +16,10 @@
         <span>{{ request.user.get_full_name|default:request.user.username }}</span>
         <small>{{ request.user.email }}</small>
       </div>
-      <a href="{% url 'logout' %}" class="button">Вийти</a>
+      <form method="post" action="{% url 'logout' %}" class="logout-form">
+        {% csrf_token %}
+        <button type="submit" class="button">Вийти</button>
+      </form>
     </div>
   </header>
 
@@ -198,7 +201,7 @@
     <article class="panel stack">
       <h2>Симуляція сканування картки</h2>
       <p class="muted">
-        Тут можна показати логіку проєкту: якщо картка прив'язана до людини й на цей час є зустріч у кабінеті, доступ буде дозволено.
+        Якщо картка прив'язана до людини й на цей час є зустріч у кабінеті, доступ буде дозволено.
       </p>
       <form method="post" class="stack">
         {% csrf_token %}
@@ -218,7 +221,7 @@
       {% if access_result %}
         <div class="result-card {% if access_result.allowed %}result-allowed{% else %}result-denied{% endif %}">
           <strong>{% if access_result.allowed %}Доступ дозволено{% else %}Доступ заборонено{% endif %}</strong>
-          <p>Причина: {{ access_result.reason }}</p>
+          <p>Причина: {{ access_result.reason_label }}</p>
           <small>
             Час: {{ access_result.requested_at|date:"d.m.Y H:i" }}
             {% if access_result.card %} · Картка: {{ access_result.card.uid }}{% endif %}

@@ -1,5 +1,6 @@
 import calendar
 import json
+import re
 from datetime import datetime, time, timedelta
 
 from django.contrib import messages
@@ -13,6 +14,46 @@ from django.views.decorators.csrf import csrf_exempt
 from .forms import AccessCheckForm, LockForm, MeetingForm, NFCCardForm, SignUpForm, VisitorForm
 from .models import AccessLog, Lock, Meeting, NFCCard
 
+UKRAINIAN_MONTHS = [
+    "",
+    "січень",
+    "лютий",
+    "березень",
+    "квітень",
+    "травень",
+    "червень",
+    "липень",
+    "серпень",
+    "вересень",
+    "жовтень",
+    "листопад",
+    "грудень",
+]
+
+ACCESS_REASON_LABELS = {
+    AccessLog.REASON_ACCESS_GRANTED: "Доступ дозволено",
+    AccessLog.REASON_CARD_NOT_FOUND: "Картку не знайдено",
+    AccessLog.REASON_CARD_INACTIVE: "Картка неактивна",
+    AccessLog.REASON_LOCK_NOT_FOUND: "Замок не знайдено",
+    AccessLog.REASON_LOCK_INACTIVE: "Замок неактивний",
+    AccessLog.REASON_PERMISSION_NOT_FOUND: "Немає активної зустрічі для цієї картки та замка",
+    AccessLog.REASON_PERMISSION_EXPIRED: "Час доступу вже минув",
+    AccessLog.REASON_SYSTEM_ERROR: "Системна помилка",
+}
+
+
+def normalize_uid(uid):
+    return re.sub(r"[^0-9A-Fa-f]", "", uid or "").upper()
+
+
+def uid_lookup_values(uid):
+    normalized_uid = normalize_uid(uid)
+    values = [normalized_uid]
+    without_leading_zeroes = normalized_uid.lstrip("0")
+    if without_leading_zeroes and without_leading_zeroes not in values:
+        values.append(without_leading_zeroes)
+    return values
+
 
 def _normalize_requested_at(requested_at):
     if requested_at is None:
@@ -25,12 +66,13 @@ def _normalize_requested_at(requested_at):
 def evaluate_access(uid, device_id, requested_at=None, raw_request=None):
     requested_at = _normalize_requested_at(requested_at)
     raw_request = raw_request or {}
+    normalized_uid = normalize_uid(uid)
 
-    card = NFCCard.objects.select_related("owner").filter(uid=uid).first()
+    card = NFCCard.objects.select_related("owner").filter(uid__in=uid_lookup_values(uid)).first()
     lock = Lock.objects.filter(device_id=device_id).first()
 
     log_data = {
-        "uid": uid,
+        "uid": normalized_uid,
         "card": card,
         "lock": lock,
         "raw_request": raw_request,
@@ -84,6 +126,7 @@ def evaluate_access(uid, device_id, requested_at=None, raw_request=None):
     return {
         "allowed": result == AccessLog.RESULT_ALLOWED,
         "reason": reason,
+        "reason_label": ACCESS_REASON_LABELS.get(reason, reason),
         "requested_at": requested_at,
         "card": card,
         "lock": lock,
@@ -129,7 +172,7 @@ def _build_month_grid(selected_date):
         )
 
     return {
-        "label": month_start.strftime("%B %Y"),
+        "label": f"{UKRAINIAN_MONTHS[month_start.month]} {month_start.year}",
         "prev_month": (month_start - timedelta(days=1)).replace(day=1),
         "next_month": next_month,
         "weeks": weeks,
@@ -295,7 +338,9 @@ def access_api(request):
         {
             "allowed": result["allowed"],
             "reason": result["reason"],
+            "reason_label": result["reason_label"],
             "requested_at": result["requested_at"].isoformat(),
+            "unlock_ms": 3000 if result["allowed"] else 0,
             "card": result["card"].uid if result["card"] else None,
             "lock": result["lock"].device_id if result["lock"] else None,
         }

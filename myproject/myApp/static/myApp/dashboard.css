@@ -112,6 +112,10 @@ textarea {
   gap: 12px;
 }
 
+.logout-form {
+  margin: 0;
+}
+
 .user-chip {
   background: rgba(255, 255, 255, 0.7);
   border: 1px solid var(--line);

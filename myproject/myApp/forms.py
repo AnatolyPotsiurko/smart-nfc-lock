@@ -24,7 +24,7 @@ class SignUpForm(UserCreationForm):
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
         if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError("Користувач з таким email уже існує.")
+            raise forms.ValidationError("Користувач із таким email уже існує.")
         return email
 
     def save(self, commit=True):
@@ -40,6 +40,12 @@ class SignUpForm(UserCreationForm):
 class VisitorForm(forms.Form):
     full_name = forms.CharField(label="Ім'я та прізвище", max_length=150)
     email = forms.EmailField(label="Email")
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("Користувач із таким email уже існує.")
+        return email
 
     def save(self):
         full_name = self.cleaned_data["full_name"].strip()
